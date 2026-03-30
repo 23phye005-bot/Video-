@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VideoVault — Stream Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- ===== AUTH PAGE ===== -->
+  <div id="authPage" class="page active">
+    <div class="login-bg">
+      <div class="noise"></div>
+      <div class="grid-lines"></div>
+    </div>
+    <div class="login-container">
+
+      <div class="brand">
+        <span class="brand-icon">▶</span>
+        <h1 class="brand-name">VideoVault</h1>
+        <p class="brand-sub">Premium Streaming Platform</p>
+      </div>
+
+      <!-- Role tabs -->
+      <div class="login-tabs">
+        <button class="tab-btn active" onclick="switchRole('user')">User</button>
+        <button class="tab-btn"        onclick="switchRole('admin')">Admin</button>
+      </div>
+
+      <!-- Mode tabs -->
+      <div class="mode-tabs">
+        <button class="mode-btn active" onclick="switchMode('login')">Sign In</button>
+        <button class="mode-btn"        onclick="switchMode('register')">Create Account</button>
+      </div>
+
+      <div class="login-form-wrap">
+        <div id="authError"   class="error-msg  hidden"></div>
+        <div id="authSuccess" class="success-msg hidden"></div>
+
+        <!-- Name field (register only) -->
+        <div class="field-group" id="nameGroup" style="display:none">
+          <label>Full Name</label>
+          <input type="text" id="authName" placeholder="Your name" />
+        </div>
+
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" />
+        </div>
+
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="authPassword" placeholder="Min 6 characters" />
+          <span class="pwd-toggle" onclick="togglePwd('authPassword', this)">Show</span>
+        </div>
+
+        <!-- Confirm password (register only) -->
+        <div class="field-group" id="confirmGroup" style="display:none">
+          <label>Confirm Password</label>
+          <input type="password" id="authConfirm" placeholder="Repeat password" />
+          <span class="pwd-toggle" onclick="togglePwd('authConfirm', this)">Show</span>
+        </div>
+
+        <button class="btn-primary" id="authSubmitBtn" onclick="handleAuth()">Sign In →</button>
+
+        <p class="switch-link">
+          <span id="switchText">Don't have an account?</span>
+          <a href="#" id="switchLink" onclick="switchMode('register'); return false;">Create one</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== USER PAGE ===== -->
+  <div id="userPage" class="page">
+    <nav class="navbar">
+      <div class="nav-left">
+        <span class="brand-icon small">▶</span>
+        <span class="nav-brand">VideoVault</span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user" id="userGreet"></span>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2>Welcome Back</h2>
+        <p>Browse and stream your favourite videos.</p>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div class="section-header">
+        <h3>All Videos</h3>
+        <span id="videoCount" class="badge"></span>
+      </div>
+      <div id="userVideoGrid" class="video-grid">
+        <div class="empty-state">No videos available yet. Check back soon!</div>
+      </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal hidden">
+      <div class="modal-backdrop" onclick="closeModal()"></div>
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <video id="modalVideo" controls playsinline></video>
+        <div class="modal-info">
+          <h4 id="modalTitle"></h4>
+          <p id="modalDesc"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PAGE ===== -->
+  <div id="adminPage" class="page">
+    <nav class="navbar admin-nav">
+      <div class="nav-left">
+        <span class="brand-icon small">▶</span>
+        <span class="nav-brand">VideoVault <span class="admin-badge">Admin</span></span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user" id="adminGreet"></span>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="admin-layout">
+      <aside class="upload-panel">
+        <h3 class="panel-title">Upload Video</h3>
+
+        <div id="dropZone" class="drop-zone" onclick="document.getElementById('videoFileInput').click()">
+          <div class="drop-icon">⬆</div>
+          <p>Click or drag a video file here</p>
+          <span>MP4, WebM, OGG supported</span>
+          <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleFileSelect(event)"/>
+        </div>
+        <div id="filePreviewWrap" class="file-preview-wrap hidden">
+          <video id="filePreview" controls></video>
+          <p id="fileName" class="file-name"></p>
+        </div>
+
+        <div class="field-group mt">
+          <label>Video Title *</label>
+          <input type="text" id="videoTitle" placeholder="Enter a title" />
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea id="videoDesc" placeholder="Short description (optional)" rows="3"></textarea>
+        </div>
+
+        <div id="uploadError"   class="error-msg  hidden"></div>
+        <div id="uploadSuccess" class="success-msg hidden"></div>
+
+        <button class="btn-primary full" onclick="uploadVideo()">Upload Video</button>
+      </aside>
+
+      <main class="admin-main">
+        <div class="section-header">
+          <h3>Manage Videos</h3>
+          <span id="adminVideoCount" class="badge"></span>
+        </div>
+        <div id="adminVideoGrid" class="video-grid admin-grid">
+          <div class="empty-state">No videos uploaded yet.</div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div id="deleteModal" class="modal hidden">
+      <div class="modal-backdrop" onclick="closeDeleteModal()"></div>
+      <div class="modal-box small">
+        <h4>Delete Video?</h4>
+        <p>This action cannot be undone.</p>
+        <div class="modal-actions">
+          <button class="btn-ghost"  onclick="closeDeleteModal()">Cancel</button>
+          <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
